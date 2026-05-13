@@ -1,0 +1,82 @@
+﻿@model List<StudentAccounting.Models.StudentListViewModel>
+<h2>All Students</h2>
+<table>
+    <thead><tr><th>Student Number</th><th>Full Name</th><th>Actions</th></tr></thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.StudentNumber</td>
+                <td>@s.FullName</td>
+                <td>
+                    <button class="viewStudent" data-id="@s.StudentNumber">View</button>
+                    <button class="deleteStudentListBtn" data-id="@s.StudentNumber">Delete</button>
+                    <button class="editUnitsBtn" data-id="@s.StudentNumber">Edit Units</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    if (!window._studentListEventsBound) {
+        window._studentListEventsBound = true;
+
+        $(document).on('click', '.viewStudent', function () {
+            var studentId = $(this).data('id');
+            $.get('/Home/GetStudentInfo', { studentId: studentId }, function (data) {
+                if (!data.success) { alert(data.message); return; }
+                var html = '<span id="closeModal" class="close" style="font-size:24px;">&times; Close</span>';
+                html += '<h2>' + data.FullName + ' (' + data.StudentNumber + ')</h2><hr>';
+                html += '<div style="display:flex; gap:20px; flex-wrap:wrap; background:#f9fafb; padding:10px;">';
+                html += '<div><strong>Student ID:</strong> ' + data.StudentNumber + '</div>';
+                html += '<div><strong>Enrollment Date:</strong> ' + (data.EnrollmentDate || '—') + '</div>';
+                html += '<div><strong>Gender:</strong> ' + (data.Gender || '—') + '</div>';
+                html += '<div><strong>Year Level:</strong> ' + (data.YearLevel || '—') + '</div>';
+                html += '<div><strong>Email:</strong> ' + (data.Email || '—') + '</div>';
+                html += '<div><strong>Contact:</strong> ' + (data.ContactNumber || '—') + '</div>';
+                html += '</div>';
+                if (data.Ledger) {
+                    html += '<h3>Ledger</h3>';
+                    html += '<p>Total Charges: ' + data.Ledger.TotalCharge.toFixed(2) + '</p>';
+                    html += '<p>Total Payments: ' + data.Ledger.TotalPayment.toFixed(2) + '</p>';
+                    html += '<p>Total Discounts: ' + data.Ledger.TotalDiscount.toFixed(2) + '</p>';
+                    html += '<p>Total Refunds: ' + data.Ledger.TotalRefund.toFixed(2) + '</p>';
+                    html += '<p><strong>Balance: ' + data.Ledger.Balance.toFixed(2) + '</strong></p>';
+                }
+                $('#studentDetailModal').html(html).removeClass('hidden');
+            });
+        });
+
+        $(document).on('click', '#closeModal', function () { $('#studentDetailModal').addClass('hidden').empty(); });
+
+        $(document).on('click', '.deleteStudentListBtn', function () {
+            var id = $(this).data('id');
+            if (!confirm('Permanently delete all data for ' + id + '?')) return;
+            $.post('/Home/DeleteStudent', { studentId: id, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() },
+                function (res) {
+                    if (res.success) { $('#studentList').load('/Home/StudentListPartial'); }
+                    else alert('Error: ' + res.message);
+                });
+        });
+
+        $(document).on('click', '.editUnitsBtn', function () {
+            var studentId = $(this).data('id');
+            var units = prompt('Enter number of units:');
+            if (units === null) return;
+            $.post('/Home/UpdateStudentUnits', {
+                studentId: studentId,
+                units: parseInt(units),
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function (res) {
+                if (res.success) {
+                    alert(res.message || 'Units updated!');
+                    // Refresh the list to reflect any changes
+                    $('#studentList').load('/Home/StudentListPartial');
+                } else {
+                    alert('Error: ' + res.message);
+                }
+            });
+        });
+    }
+</script>

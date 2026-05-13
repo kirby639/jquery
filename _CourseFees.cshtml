@@ -1,0 +1,78 @@
+﻿@model List<StudentAccounting.Models.CourseFeeViewModel>
+
+<h2>Course Fee Settings</h2>
+<label>Course:</label>
+<select id="feeCourseId">
+    <option value="">-- Select Course --</option>
+    @foreach (var item in ViewBag.Courses as List<SelectListItem>)
+    {
+        <option value="@item.Value">@item.Text</option>
+    }
+</select>
+<label>School Year:</label>
+<input type="text" id="feeSchoolYear" placeholder="e.g., 2026-2027">
+<label>Tuition per Unit:</label>
+<input type="number" id="tuitionPerUnit" step="0.01">
+<label>Registration Fee:</label>
+<input type="number" id="regFee" step="0.01">
+<label>Miscellaneous Fee:</label>
+<input type="number" id="miscFee" step="0.01">
+<label>Laboratory Fee:</label>
+<input type="number" id="labFee" step="0.01">
+<button id="saveCourseFeeBtn">Save Fee</button>
+
+<hr>
+<table>
+    <thead>
+        <tr><th>Course</th><th>Year</th><th>Tuition/Unit</th><th>Reg</th><th>Misc</th><th>Lab</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.CourseName</td>
+                <td>@f.SchoolYear</td>
+                <td>@f.TuitionPerUnit.ToString("F2")</td>
+                <td>@f.RegistrationFee.ToString("F2")</td>
+                <td>@f.MiscFee.ToString("F2")</td>
+                <td>@f.LabFee.ToString("F2")</td>
+                <td><button class="deleteCourseFee" data-id="@f.CourseFeeId">Delete</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    if (!window._courseFeesEventsBound) {
+        window._courseFeesEventsBound = true;
+
+        $('#saveCourseFeeBtn').click(function () {
+            var data = {
+                courseId: $('#feeCourseId').val(),
+                schoolYear: $('#feeSchoolYear').val().trim(),
+                tuitionPerUnit: parseFloat($('#tuitionPerUnit').val()),
+                regFee: parseFloat($('#regFee').val()),
+                miscFee: parseFloat($('#miscFee').val()),
+                labFee: parseFloat($('#labFee').val()),
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            };
+            if (!data.courseId || !data.schoolYear || isNaN(data.tuitionPerUnit) || isNaN(data.regFee) || isNaN(data.miscFee) || isNaN(data.labFee))
+                return alert('Fill all fields');
+            $.post('/Home/SaveCourseFee', data, function (res) {
+                if (res.success) { alert('Saved'); $('#courseFees').load('/Home/CourseFeesPartial'); }
+                else alert('Error: ' + res.message);
+            });
+        });
+
+        $(document).on('click', '.deleteCourseFee', function () {
+            var id = $(this).data('id');
+            if (!confirm('Delete this fee setting?')) return;
+            $.post('/Home/DeleteCourseFee', {
+                courseFeeId: id,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function (res) {
+                if (res.success) $('#courseFees').load('/Home/CourseFeesPartial');
+            });
+        });
+    }
+</script>

@@ -1,0 +1,20 @@
+﻿@model List<StudentAccounting.Models.AdminLedgerViewModel>
+<h2>Student Ledger (Summary)</h2>
+<table>
+    <thead>
+        <tr><th>Student</th><th>Charges</th><th>Payments</th><th>Discounts</th><th>Refunds</th><th>Balance</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.StudentName</td>
+                <td>@r.Charges.ToString("F2")</td>
+                <td>@r.Payments.ToString("F2")</td>
+                <td>@r.Discounts.ToString("F2")</td>
+                <td>@r.Refunds.ToString("F2")</td>
+                <td>@r.Balance.ToString("F2")</td>
+            </tr>
+        }
+    </tbody>
+</table>

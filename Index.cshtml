@@ -1,0 +1,165 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string role = Session["Role"]?.ToString();
+    string username = Session["Username"]?.ToString();
+}
+
+@if (string.IsNullOrEmpty(role))
+{
+    <!-- Main menu -->
+    <div id="main-menu" class="page">
+        <div class="container">
+            <div class="title">STUDENT ACCOUNTING SYSTEM</div>
+            <div class="subtitle">University Management Portal</div>
+            <div class="button-container">
+                <button id="studentBtn" class="btn studentBtn">Student Login</button>
+                <button id="adminBtn" class="btn deanBtn">Admin Login</button>
+            </div>
+            <div class="footer-line">© 2026 Student Accounting System</div>
+        </div>
+    </div>
+
+    <!-- Student Login Form -->
+    <div id="student-login" class="page hidden">
+        <div class="login-box">
+            <h1>Student Login</h1>
+            <form id="student-form" method="post" action="/Home/Login">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="rolePage" value="Student">
+                <label>ID Number</label>
+                <input type="text" name="username" maxlength="11" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit" class="student-btn">Login</button>
+            </form>
+            <button class="back-btn" onclick="showMainMenu()">← Back</button>
+        </div>
+    </div>
+
+    <!-- Admin Login Form -->
+    <div id="dean-login" class="page hidden">
+        <div class="login-box">
+            <h2>Admin Login</h2>
+            <form id="dean-form" method="post" action="/Home/Login">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="rolePage" value="Admin">
+                <label>Admin Number</label>
+                <input type="text" name="username" maxlength="11" required>
+                <label>Password</label>
+                <input type="password" name="password" maxlength="20" required>
+                <button type="submit" class="dean-btn">Login</button>
+            </form>
+            <button class="back-btn" onclick="showMainMenu()">← Back</button>
+        </div>
+    </div>
+
+    <script>
+        $('#studentBtn').click(function(){ $('.page').addClass('hidden'); $('#student-login').removeClass('hidden'); });
+        $('#adminBtn').click(function(){ $('.page').addClass('hidden'); $('#dean-login').removeClass('hidden'); });
+        function showMainMenu(){ $('.page').addClass('hidden'); $('#main-menu').removeClass('hidden'); }
+    </script>
+}
+else
+{
+    <!-- Dashboard (logged in) -->
+    <div id="dashboard" class="page">
+        <nav>
+            <div class="nav-left">
+                <div class="logo">Student Accounting System</div>
+                <ul id="menu">
+                    @if (role == "Student")
+                    {
+                        <li><a class="nav active" data-target="dashboardTab" href="#">Dashboard</a></li>
+                        <li><a class="nav" data-target="studentCourses" href="#">My Courses</a></li>
+                        <li><a class="nav" data-target="studentFees" href="#">My Fees</a></li>
+                        <li><a class="nav" data-target="studentLedgerDetail" href="#">My Ledger</a></li>
+                        <li><a class="nav" data-target="studentScholarships" href="#">My Scholarships</a></li>
+                    }
+                    else
+                    {
+                        <li><a class="nav active" data-target="dashboardTab" href="#">Dashboard</a></li>
+                        <li><a class="nav" data-target="manageCourses" href="#">Manage Courses</a></li>
+                        <li><a class="nav" data-target="assignScholarship" href="#">Assign Scholarship</a></li>
+                        <li><a class="nav" data-target="enrollStudent" href="#">Enroll Student</a></li>
+                        <li><a class="nav" data-target="ledger" href="#">Student Ledger</a></li>
+                        <li><a class="nav" data-target="fees" href="#">Fee Assessment</a></li>
+                        <li><a class="nav" data-target="userManagement" href="#">User Management</a></li>
+                        <li><a class="nav" data-target="deleteStudent" href="#">Delete Student</a></li>
+                        <li><a class="nav" data-target="studentList" href="#">Student List</a></li>
+                        <li><a class="nav" data-target="courseFees" href="#">Course Fees</a></li>
+                        <li><a class="nav" data-target="scholarshipManagement" href="#">Scholarship Mgmt</a></li>
+                        <li><a class="nav" data-target="discountManagement" href="#">Discount Mgmt</a></li>
+                        <li><a class="nav" data-target="courseSubjects" href="#">Course Subjects</a></li>
+                    }
+                </ul>
+            </div>
+            <div class="user">@role: @username</div>
+            <form method="post" action="/Home/Logout" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit">Logout</button>
+            </form>
+        </nav>
+
+        <div class="content">
+            <!-- Default tab: Dashboard -->
+            <div id="dashboardTab">
+                @Html.Action("DashboardCounts")
+            </div>
+
+            <!-- Placeholder tabs loaded via AJAX -->
+            <div id="studentCourses" class="hidden"></div>
+            <div id="studentFees" class="hidden"></div>
+            <div id="studentScholarships" class="hidden"></div>
+            <div id="studentLedgerDetail" class="hidden"></div>
+            <div id="ledger" class="hidden"></div>
+            <div id="fees" class="hidden"></div>
+            <div id="manageCourses" class="hidden"></div>
+            <div id="assignScholarship" class="hidden"></div>
+            <div id="enrollStudent" class="hidden"></div>
+            <div id="studentList" class="hidden"></div>
+            <div id="deleteStudent" class="hidden"></div>
+            <div id="courseFees" class="hidden"></div>
+            <div id="scholarshipManagement" class="hidden"></div>
+            <div id="discountManagement" class="hidden"></div>
+            <div id="courseSubjects" class="hidden"></div>
+            <div id="userManagement" class="hidden"></div>
+            <div id="studentDetailModal" class="hidden modal"></div>
+        </div>
+    </div>
+
+    <script>
+        $(document).on('click', '.nav', function(e){
+            e.preventDefault();
+            var target = $(this).data('target');
+            if (!target) return;
+            $('.nav').removeClass('active');
+            $(this).addClass('active');
+            $('.content > div').addClass('hidden');
+            $('#' + target).removeClass('hidden');
+
+            var actionMap = {
+                'dashboardTab': '/Home/DashboardCounts',
+                'studentCourses': '/Home/StudentCoursesPartial',
+                'studentFees': '/Home/StudentFeesPartial',
+                'studentScholarships': '/Home/StudentScholarshipsPartial',
+                'studentLedgerDetail': '/Home/StudentLedgerDetailPartial',
+                'ledger': '/Home/AdminLedgerPartial',
+                'manageCourses': '/Home/ManageCoursesPartial',
+                'assignScholarship': '/Home/AssignScholarshipPartial',
+                'enrollStudent': '/Home/EnrollStudentPartial',
+                'studentList': '/Home/StudentListPartial',
+                'courseFees': '/Home/CourseFeesPartial',
+                'scholarshipManagement': '/Home/ScholarshipManagementPartial',
+                'discountManagement': '/Home/DiscountManagementPartial',
+                'courseSubjects': '/Home/CourseSubjectsPartial',
+                'fees': '/Home/FeeAssessmentPartial',
+                'userManagement': '/Home/UserManagementPartial',
+                'deleteStudent': '/Home/DeleteStudentPartial'
+            };
+
+            if (actionMap[target]) {
+                $('#' + target).load(actionMap[target]);
+            }
+        });
+    </script>
+}

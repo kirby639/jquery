@@ -1,0 +1,86 @@
+﻿@model List<StudentAccounting.Models.DiscountViewModel>
+
+<h2>Discount Management</h2>
+<h3>Add Discount</h3>
+<label>Student:</label>
+<select id="discountStudent">
+    <option value="">-- Select Student --</option>
+    @foreach (var s in ViewBag.Students as List<SelectListItem>)
+    {
+        <option value="@s.Value">@s.Text</option>
+    }
+</select>
+<label>Description:</label>
+<input type="text" id="discountDescription">
+<label>Amount:</label>
+<input type="number" id="discountAmount" step="0.01">
+<button id="createDiscountBtn">Add Discount</button>
+
+<hr>
+<table>
+    <thead>
+        <tr><th>ID</th><th>Student</th><th>Description</th><th>Amount</th><th>Date</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td>@d.DiscountId</td>
+                <td>@d.StudentName (@d.StudentNumber)</td>
+                <td>@d.Description</td>
+                <td>@d.Amount.ToString("F2")</td>
+                <td>@d.Date</td>
+                <td>
+                    <button class="editDiscountBtn" data-id="@d.DiscountId" data-desc="@d.Description" data-amount="@d.Amount">Edit</button>
+                    <button class="deleteDiscountBtn" data-id="@d.DiscountId">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    $('#createDiscountBtn').off('click').on('click', function () {
+        var data = {
+            studentId: $('#discountStudent').val(),
+            description: $('#discountDescription').val().trim(),
+            amount: parseFloat($('#discountAmount').val()),
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        };
+        if (!data.studentId || !data.description || isNaN(data.amount))
+            return alert('Fill all fields');
+        $.post('/Home/CreateDiscount', data, function (res) {
+            if (res.success) { alert('Discount added'); $('#discountManagement').load('/Home/DiscountManagementPartial'); }
+            else alert('Error: ' + res.message);
+        });
+    });
+
+    $(document).off('click', '.editDiscountBtn').on('click', '.editDiscountBtn', function () {
+        var btn = $(this);
+        var desc = prompt('New description:', btn.data('desc'));
+        if (desc === null) return;
+        var amount = parseFloat(prompt('New amount:', btn.data('amount')));
+        if (isNaN(amount)) return;
+        $.post('/Home/UpdateDiscount', {
+            discountId: btn.data('id'),
+            description: desc,
+            amount: amount,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) $('#discountManagement').load('/Home/DiscountManagementPartial');
+            else alert('Error: ' + res.message);
+        });
+    });
+
+    $(document).off('click', '.deleteDiscountBtn').on('click', '.deleteDiscountBtn', function () {
+        var id = $(this).data('id');
+        if (!confirm('Delete this discount?')) return;
+        $.post('/Home/DeleteDiscount', {
+            discountId: id,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) $('#discountManagement').load('/Home/DiscountManagementPartial');
+            else alert('Error: ' + res.message);
+        });
+    });
+</script>

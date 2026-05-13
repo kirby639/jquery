@@ -1,0 +1,11 @@
+﻿@model List<StudentAccounting.Models.StudentScholarshipViewModel>
+<h2>My Scholarships</h2>
+<table>
+    <thead><tr><th>Scholarship Name</th><th>Amount</th></tr></thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr><td>@s.ScholarshipName</td><td>@s.Amount.ToString("F2")</td></tr>
+}
+    </tbody>
+</table>

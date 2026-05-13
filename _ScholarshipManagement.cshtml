@@ -1,0 +1,82 @@
+﻿@model List<StudentAccounting.Models.ScholarshipManagementViewModel>
+
+<h2>Scholarship Management</h2>
+<button id="loadAllScholarshipsBtn">Refresh List</button>
+<table>
+    <thead>
+        <tr><th>ID</th><th>Name</th><th>Amount</th><th>Student</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.ScholarshipId</td>
+                <td>@s.ScholarshipName</td>
+                <td>@s.Amount.ToString("F2")</td>
+                <td>@s.StudentName (@s.StudentNumber)</td>
+                <td>
+                    <button class="editScholarshipBtn" data-id="@s.ScholarshipId" data-name="@s.ScholarshipName" data-amount="@s.Amount" data-student="@s.StudentNumber">Edit</button>
+                    <button class="deleteScholarshipBtn" data-id="@s.ScholarshipId">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<hr>
+<h3>Edit Scholarship</h3>
+<input type="number" id="editScholarshipId" placeholder="ID" readonly>
+<input type="text" id="editScholarshipName" placeholder="Name">
+<input type="number" id="editScholarshipAmount" step="0.01" placeholder="Amount">
+<label>Student:</label>
+<select id="editScholarshipStudent">
+    @foreach (var s in ViewBag.Students as List<SelectListItem>)
+    {
+        <option value="@s.Value">@s.Text</option>
+    }
+</select>
+<button id="updateScholarshipBtn">Update</button>
+
+<script>
+    // Refresh button
+    $('#loadAllScholarshipsBtn').off('click').on('click', function () {
+        $('#scholarshipManagement').load('/Home/ScholarshipManagementPartial');
+    });
+
+    // Edit button (delegated)
+    $(document).off('click', '.editScholarshipBtn').on('click', '.editScholarshipBtn', function () {
+        var btn = $(this);
+        $('#editScholarshipId').val(btn.data('id'));
+        $('#editScholarshipName').val(btn.data('name'));
+        $('#editScholarshipAmount').val(btn.data('amount'));
+        $('#editScholarshipStudent').val(btn.data('student'));
+    });
+
+    // Update button
+    $('#updateScholarshipBtn').off('click').on('click', function () {
+        var data = {
+            scholarshipId: parseInt($('#editScholarshipId').val()),
+            name: $('#editScholarshipName').val().trim(),
+            amount: parseFloat($('#editScholarshipAmount').val()),
+            studentId: $('#editScholarshipStudent').val(),
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        };
+        if (isNaN(data.scholarshipId) || !data.name || isNaN(data.amount) || !data.studentId)
+            return alert('Fill all fields');
+        $.post('/Home/UpdateScholarship', data, function (res) {
+            if (res.success) { alert('Updated'); $('#scholarshipManagement').load('/Home/ScholarshipManagementPartial'); }
+            else alert('Error: ' + res.message);
+        });
+    });
+
+    // Delete button (delegated)
+    $(document).off('click', '.deleteScholarshipBtn').on('click', '.deleteScholarshipBtn', function () {
+        var id = $(this).data('id');
+        if (!confirm('Delete this scholarship?')) return;
+        $.post('/Home/DeleteScholarship', {
+            scholarshipId: id,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) $('#scholarshipManagement').load('/Home/ScholarshipManagementPartial');
+        });
+    });
+</script>

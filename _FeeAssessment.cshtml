@@ -1,0 +1,63 @@
+﻿@{
+    var students = ViewBag.Students as List<SelectListItem> ?? new List<SelectListItem>();
+}
+<h2>Fee Assessment</h2>
+<label>Student:</label>
+<select id="feeStudentSelect">
+    <option value="">-- Select Student --</option>
+    @foreach (var s in students)
+    {
+        <option value="@s.Value">@s.Text</option>
+}
+</select>
+<br>
+<br>
+<div id="feeBreakdown" class="hidden"></div>
+
+<script>
+    // Bind fresh every time this partial loads
+    $('#feeStudentSelect').off('change').on('change', function () {
+        var studentId = $(this).val();
+        if (!studentId) { $('#feeBreakdown').addClass('hidden').empty(); return; }
+        $.get('/Home/GetFeeBreakdown', { studentId: studentId }, function (res) {
+            if (res.success) {
+                var html = '<hr><p><strong>' + res.fullName + '</strong></p>';
+                html += '<p>Course: ' + res.courseName + ' | Units: ' + res.units + '</p>';
+                html += '<table style="width:350px;">';
+                html += '<tr><td>Tuition Fee</td><td style="text-align:right;">' + res.tuitionTotal.toFixed(2) + '</td></tr>';
+                html += '<tr><td>Registration Fee</td><td style="text-align:right;">' + res.registrationFee.toFixed(2) + '</td></tr>';
+                html += '<tr><td>Miscellaneous Fee</td><td style="text-align:right;">' + res.miscellaneousFee.toFixed(2) + '</td></tr>';
+                html += '<tr><td>Laboratory Fee</td><td style="text-align:right;">' + res.laboratoryFee.toFixed(2) + '</td></tr>';
+                html += '<tr style="font-weight:bold;"><td>GROSS TOTAL</td><td style="text-align:right;">' + res.grossTotal.toFixed(2) + '</td></tr>';
+                html += '</table><br><h4>Scholarships</h4><ul>';
+                if (res.scholarships.length) {
+                    res.scholarships.forEach(function (s) { html += '<li>' + s.Name + ': -' + s.Amount.toFixed(2) + '</li>'; });
+                } else { html += '<li>None</li>'; }
+                html += '</ul><p>Total Scholarship Deduction: -' + res.totalScholarship.toFixed(2) + '</p>';
+                html += '<h4 style="font-weight:bold;">NET TOTAL: ' + res.netTotal.toFixed(2) + '</h4>';
+                html += '<h4>Payment Scheme Options:</h4><ul>';
+                html += '<li>Prelim (53%): ' + res.prelim.toFixed(2) + '</li>';
+                html += '<li>Midterm (64%): ' + res.midterm.toFixed(2) + '</li>';
+                html += '<li>Semi-Final (75%): ' + res.semifinal.toFixed(2) + '</li>';
+                html += '<li>Final (100%): ' + res.final.toFixed(2) + '</li>';
+                html += '</ul><button id="postAssessmentBtn">Post Assessment to Student</button>';
+                $('#feeBreakdown').html(html).removeClass('hidden');
+            } else { alert(res.message); }
+        });
+    });
+
+    // Delegated handler for Post button (created dynamically inside feeBreakdown)
+    $(document).off('click', '#postAssessmentBtn').on('click', '#postAssessmentBtn', function () {
+        var studentId = $('#feeStudentSelect').val();
+        if (!studentId) return;
+        var $btn = $(this).prop('disabled', true).text('Posting...');
+        $.post('/Home/SaveFees', {
+            studentId: studentId,
+            grossTotal: parseFloat($('#feeBreakdown td:contains("GROSS TOTAL")').next().text()),
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) alert('Assessment posted!');
+            else alert('Error: ' + res.message);
+        }).always(function () { $btn.prop('disabled', false).text('Post Assessment to Student'); });
+    });
+</script>

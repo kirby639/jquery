@@ -1,0 +1,14 @@
+﻿@model StudentAccounting.Models.DashboardCountsViewModel
+
+<h2>Dashboard</h2>
+<br>
+<br>
+<div class="cards">
+    <div class="card">Students <span>@Model.Students</span></div>
+    <div class="card">Courses <span>@Model.Courses</span></div>
+    @if (Model.Role == "Admin")
+    {
+        <div class="card">Accounts <span>@Model.Accounts</span></div>
+    }
+    <div class="card">Scholarships <span>@Model.Scholarships</span></div>
+</div>

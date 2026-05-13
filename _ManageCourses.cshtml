@@ -1,0 +1,70 @@
+﻿@model List<StudentAccounting.Models.CourseViewModel>
+<h2>Manage Courses</h2>
+<form id="createCourseForm">
+    @Html.AntiForgeryToken()
+    <input type="text" id="newCourseName" placeholder="Course Name" required>
+    <button type="submit">Add Course</button>
+</form>
+<hr>
+<table>
+    <thead><tr><th>ID</th><th>Name</th><th>Actions</th></tr></thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.CourseId</td>
+                <td>@c.CourseName</td>
+                <td>
+                    <button class="editCourse" data-id="@c.CourseId" data-name="@c.CourseName">Edit</button>
+                    <button class="deleteCourse" data-id="@c.CourseId">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    if (!window._courseEventsBound) {
+        window._courseEventsBound = true;
+
+        $('#createCourseForm').submit(function (e) {
+            e.preventDefault();
+            var name = $('#newCourseName').val().trim();
+            if (!name) return alert('Enter a course name.');
+            $.post('/Home/CreateCourse', {
+                courseName: name,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function (res) {
+                if (res.success) { $('#manageCourses').load('/Home/ManageCoursesPartial'); }
+                else alert('Error: ' + res.message);
+            });
+        });
+
+        $(document).on('click', '.editCourse', function () {
+            var id = $(this).data('id');
+            var cur = $(this).data('name');
+            var newName = prompt('Edit course name:', cur);
+            if (!newName) return;
+            $.post('/Home/UpdateCourse', {
+                courseId: id,
+                newName: newName.trim(),
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function (res) {
+                if (res.success) { $('#manageCourses').load('/Home/ManageCoursesPartial'); }
+                else alert('Error: ' + res.message);
+            });
+        });
+
+        $(document).on('click', '.deleteCourse', function () {
+            var id = $(this).data('id');
+            if (!confirm('Delete this course? All enrollments will be removed.')) return;
+            $.post('/Home/DeleteCourse', {
+                courseId: id,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            }, function (res) {
+                if (res.success) { $('#manageCourses').load('/Home/ManageCoursesPartial'); }
+                else alert('Error: ' + res.message);
+            });
+        });
+    }
+</script>

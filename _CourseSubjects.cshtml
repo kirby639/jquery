@@ -1,0 +1,94 @@
+﻿@{
+    Layout = null;
+    var courses = ViewBag.Courses as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<h2>Course Subjects</h2>
+<label>Select Course:</label>
+<select id="subjectCourseSelect">
+    <option value="">-- Select Course --</option>
+    @foreach (var c in courses)
+    {
+        <option value="@c.Value">@c.Text</option>
+    }
+</select>
+<hr>
+<h3>Subjects for this course</h3>
+<table>
+    <thead><tr><th>ID</th><th>Subject Name</th><th>Action</th></tr></thead>
+    <tbody id="subjectsTable"></tbody>
+</table>
+
+<hr>
+<h3>Add Subject</h3>
+<input type="text" id="newSubjectName" placeholder="Subject Name">
+<button id="addSubjectBtn">Add</button>
+
+<hr>
+<h3>Add Multiple Subjects (one per line)</h3>
+<textarea id="bulkSubjects" rows="7" cols="40" placeholder="e.g.
+Algebra
+Trigonometry
+Calculus
+Physics
+Chemistry
+English
+Programming"></textarea>
+<br>
+<button id="addBulkSubjectsBtn">Add All Subjects</button>
+
+<script>
+    function loadSubjects() {
+        var courseId = $('#subjectCourseSelect').val();
+        if (!courseId) return;
+        $.get('/Home/GetSubjectsByCourse', { courseId }, function (data) {
+            var rows = '';
+            data.forEach(function (s) {
+                rows += '<tr><td>' + s.SubjectId + '</td><td>' + s.SubjectName + '</td>';
+                rows += '<td><button class="deleteSubject" data-id="' + s.SubjectId + '">Delete</button></td></tr>';
+            });
+            $('#subjectsTable').html(rows || '<tr><td colspan="3">No subjects</td></tr>');
+        });
+    }
+
+    $('#subjectCourseSelect').off('change').on('change', function () { loadSubjects(); });
+
+    $('#addSubjectBtn').off('click').on('click', function () {
+        var courseId = $('#subjectCourseSelect').val();
+        var name = $('#newSubjectName').val().trim();
+        if (!courseId || !name) return alert('Fill all fields');
+        $.post('/Home/AddSubject', {
+            courseId, subjectName: name,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) { loadSubjects(); $('#newSubjectName').val(''); }
+            else alert('Error: ' + res.message);
+        });
+    });
+
+    $(document).off('click', '.deleteSubject').on('click', '.deleteSubject', function () {
+        var id = $(this).data('id');
+        if (!confirm('Delete this subject?')) return;
+        $.post('/Home/RemoveSubject', {
+            subjectId: id,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) loadSubjects();
+        });
+    });
+
+    $('#addBulkSubjectsBtn').off('click').on('click', function () {
+        var courseId = $('#subjectCourseSelect').val();
+        var lines = $('#bulkSubjects').val().split(/\n/).filter(function (s) { return s.trim() !== ''; });
+        if (!courseId) return alert('Select a course first.');
+        if (lines.length === 0) return alert('No subject names.');
+        $.post('/Home/AddMultipleSubjects', {
+            courseId: courseId,
+            subjectNames: lines,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) { alert(res.message); $('#bulkSubjects').val(''); loadSubjects(); }
+            else alert('Error: ' + res.message);
+        });
+    });
+</script>

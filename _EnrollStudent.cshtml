@@ -1,0 +1,44 @@
+﻿@{
+    Layout = null;
+    var students = ViewBag.Students as List<SelectListItem> ?? new List<SelectListItem>();
+    var courses = ViewBag.Courses as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<h2>Enroll Student in Course</h2>
+<label>Student:</label>
+<select id="enrollStudentSelect">
+    <option value="">-- Select Student --</option>
+    @foreach (var s in students)
+    {
+        <option value="@s.Value">@s.Text</option>
+    }
+</select>
+<br>
+<br>
+<label>Course:</label>
+<select id="enrollCourseSelect">
+    <option value="">-- Select Course --</option>
+    @foreach (var c in courses)
+    {
+        <option value="@c.Value">@c.Text</option>
+    }
+</select>
+<br>
+<br>
+<button id="enrollBtn">Enroll</button>
+
+<script>
+    $('#enrollBtn').off('click').on('click', function () {
+        var studentId = $('#enrollStudentSelect').val();
+        var courseId = parseInt($('#enrollCourseSelect').val());
+        if (!studentId || isNaN(courseId)) return alert('Select both student and course.');
+        if (!confirm('Enrolling this student in a new course will REPLACE any current enrollment. Continue?')) return;
+        $.post('/Home/EnrollStudent', {
+            studentId: studentId,
+            courseId: courseId,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            alert(res.success ? 'Student enrolled!' : 'Error: ' + res.message);
+        });
+    });
+</script>

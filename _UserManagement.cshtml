@@ -1,0 +1,52 @@
+﻿@{
+    Layout = null;
+}
+<h2>User Management</h2>
+<div style="display:flex; gap:30px;">
+    <div class="card" style="width:300px;">
+        <h3>Create Student Account</h3>
+        <form id="createStudentForm">
+            @Html.AntiForgeryToken()
+            <label>ID Number</label><input type="text" id="studentId" required>
+            <label>Password</label><input type="password" id="studentPass" required>
+            <label>Full Name</label><input type="text" id="studentFullName" placeholder="Last, First Middle" required>
+            <label>Units</label><input type="number" id="studentUnits" value="0" min="0">
+            <label>Enrollment Date</label><input type="date" id="studentEnrollDate">
+            <label>Gender</label>
+            <select id="studentGender">
+                <option value="">-- Select --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+            <label>Year Level</label><input type="number" id="studentYearLevel" min="1" max="5" value="1">
+            <label>Email Address</label><input type="email" id="studentEmail" placeholder="student@example.com">
+            <label>Contact Number</label><input type="text" id="studentContact" placeholder="09xx xxx xxxx">
+            <button type="submit" style="background:#1e3a8a; color:white;">Create Student</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    $('#createStudentForm').off('submit').on('submit', function (e) {
+        e.preventDefault();
+        var data = {
+            studentId: $('#studentId').val().trim(),
+            password: $('#studentPass').val().trim(),
+            fullName: $('#studentFullName').val().trim(),
+            units: parseInt($('#studentUnits').val()) || 0,
+            enrollmentDate: $('#studentEnrollDate').val() || null,
+            gender: $('#studentGender').val() || null,
+            yearLevel: parseInt($('#studentYearLevel').val()) || 1,
+            email: $('#studentEmail').val().trim() || null,
+            contactNumber: $('#studentContact').val().trim() || null,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        };
+        if (!data.studentId || !data.password || !data.fullName) {
+            return alert('Please fill ID Number, Password, and Full Name.');
+        }
+        $.post('/Home/CreateStudent', data, function (res) {
+            if (res.success) { alert('Student account created!'); $('#createStudentForm')[0].reset(); }
+            else alert('Error: ' + res.message);
+        });
+    });
+</script>

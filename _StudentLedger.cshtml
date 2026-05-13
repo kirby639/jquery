@@ -1,0 +1,23 @@
+﻿@model StudentAccounting.Models.StudentLedgerDetailViewModel
+<h2>Ledger Detail</h2>
+<p>Total Charges: <span>@Model.TotalCharge.ToString("F2")</span></p>
+<p>Total Payments: <span>@Model.TotalPayment.ToString("F2")</span></p>
+<p>Total Discounts: <span>@Model.TotalDiscount.ToString("F2")</span></p>
+<p>Total Refunds: <span>@Model.TotalRefund.ToString("F2")</span></p>
+<p><strong>Balance: <span>@Model.Balance.ToString("F2")</span></strong></p>
+
+<table>
+    <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Period</th><th>Description</th></tr></thead>
+    <tbody>
+        @foreach (var t in Model.Transactions)
+        {
+            <tr>
+                <td>@t.Date</td>
+                <td>@t.Type</td>
+                <td>@t.Amount.ToString("F2")</td>
+                <td>@(string.IsNullOrEmpty(t.Period) ? "—" : t.Period)</td>
+                <td>@t.Description</td>
+            </tr>
+        }
+    </tbody>
+</table>

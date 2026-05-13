@@ -1,0 +1,454 @@
+﻿/* ===== RESET & BASE ===== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    min-height: 100vh;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ===== MAIN MENU & LOGIN PAGES (centered, full‑height) ===== */
+#main-menu.page,
+#student-login.page,
+#dean-login.page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100%;
+    background: #f4f6f9;
+}
+
+#dashboard.page {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+}
+
+.container {
+    background: white;
+    padding: 60px 80px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+    width: 420px;
+    margin: 0 auto;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1f2d3d;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 40px;
+}
+
+.button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn {
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    transition: 0.25s;
+    color: white;
+}
+
+.studentBtn {
+    background: #1e3a8a;
+}
+
+    .studentBtn:hover {
+        background: #152c6b;
+    }
+
+.adminBtn {
+    background: #374151;
+}
+
+    .adminBtn:hover {
+        background: #1f2937;
+    }
+
+.deanBtn {
+    background: #6b7280;
+}
+
+    .deanBtn:hover {
+        background: #4b5563;
+    }
+
+.footer-line {
+    margin-top: 25px;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+/* ----- Login boxes ----- */
+.login-box {
+    background: white;
+    padding: 40px;
+    width: 320px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+    .login-box h1, .login-box h2 {
+        text-align: center;
+        font-size: 22px;
+        margin-bottom: 25px;
+        color: #1f2d3d;
+    }
+
+    .login-box label {
+        font-size: 13px;
+        color: #374151;
+        display: block;
+        margin-top: 10px;
+    }
+
+    .login-box input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+    .login-box button[type="submit"] {
+        width: 100%;
+        padding: 10px;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        color: white;
+    }
+
+.student-btn {
+    background: #1e3a8a;
+}
+
+.admin-btn {
+    background: #374151;
+}
+
+.dean-btn {
+    background: #1e3a8a;
+}
+
+.back-btn {
+    margin-top: 12px;
+    width: 100%;
+    background: #e5e7eb;
+    color: #374151;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ===== DASHBOARD NAVIGATION ===== */
+#dashboard nav {
+    background: #1f3b73;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+#dashboard .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+#dashboard .logo {
+    color: white;
+    font-weight: bold;
+    font-size: 1.1rem;
+    white-space: nowrap;
+}
+
+#dashboard #menu {
+    list-style: none;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+    #dashboard #menu li a {
+        color: white;
+        padding: 8px 12px;
+        text-decoration: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+        #dashboard #menu li a.active {
+            background: white;
+            color: #1f3b73;
+            font-weight: 600;
+        }
+
+#dashboard .user {
+    color: white;
+    font-weight: 600;
+    margin-left: auto;
+    margin-right: 20px;
+}
+
+#dashboard button[type="submit"],
+#logoutBtn,
+#dashboard nav form button {
+    background: transparent;
+    border: 1px solid white;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* ===== CONTENT AREA ===== */
+.content {
+    padding: 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ===== CARDS (Dashboard) ===== */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+    .card span {
+        display: block;
+        font-size: 28px;
+        margin-top: 10px;
+        color: #1f3b73;
+    }
+
+/* ===== TABLES ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+    table th, table td {
+        border: 1px solid #e2e8f0;
+        padding: 10px 14px;
+        text-align: left;
+    }
+
+    table th {
+        background: #1f3b73;
+        color: white;
+        font-weight: 600;
+    }
+
+    table td {
+        color: #334155;
+    }
+
+/* ===== ACTION BUTTONS (Edit/Delete/View) ===== */
+.editCourse, .deleteCourse,
+.viewStudent, .deleteStudentListBtn, .editUnitsBtn,
+.editScholarshipBtn, .deleteScholarshipBtn,
+.editDiscountBtn, .deleteDiscountBtn,
+.deleteCourseFee, .deleteSubject {
+    padding: 4px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 0.8rem;
+    margin: 0 2px;
+    transition: 0.2s;
+}
+
+.editCourse, .viewStudent, .editUnitsBtn,
+.editScholarshipBtn, .editDiscountBtn {
+    color: #2563eb;
+    border-color: #2563eb;
+}
+
+    .editCourse:hover, .viewStudent:hover, .editUnitsBtn:hover,
+    .editScholarshipBtn:hover, .editDiscountBtn:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+.deleteCourse, .deleteStudentListBtn,
+.deleteScholarshipBtn, .deleteDiscountBtn,
+.deleteCourseFee, .deleteSubject {
+    color: #dc2626;
+    border-color: #dc2626;
+}
+
+    .deleteCourse:hover, .deleteStudentListBtn:hover,
+    .deleteScholarshipBtn:hover, .deleteDiscountBtn:hover,
+    .deleteCourseFee:hover, .deleteSubject:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+/* ===== FORM STYLES INSIDE TABS ===== */
+label {
+    display: inline-block;
+    font-weight: 600;
+    margin-right: 8px;
+    min-width: 120px;
+    font-size: 0.9rem;
+    color: #374151;
+}
+
+input[type="text"], input[type="password"], input[type="number"],
+input[type="email"], input[type="date"], select, textarea {
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin: 4px 0 12px 0;
+    width: 250px;
+    max-width: 100%;
+}
+
+textarea {
+    width: 400px;
+    resize: vertical;
+}
+
+button[type="submit"], .btn-primary, #postAssessmentBtn, #saveCourseFeeBtn,
+#createDiscountBtn, #assignScholarshipBtn, #enrollBtn, #recordPaymentBtn,
+#createStudentBtn, #updateScholarshipBtn, #addSubjectBtn, #addBulkSubjectsBtn {
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: 0.2s;
+    width: auto;
+}
+
+    button[type="submit"]:hover, .btn-primary:hover, #postAssessmentBtn:hover,
+    #saveCourseFeeBtn:hover, #createDiscountBtn:hover, #assignScholarshipBtn:hover,
+    #enrollBtn:hover, #recordPaymentBtn:hover, #createStudentBtn:hover,
+    #updateScholarshipBtn:hover, #addSubjectBtn:hover, #addBulkSubjectsBtn:hover {
+        background: #152c6b;
+    }
+
+hr {
+    margin: 20px 0;
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* ===== FEE BREAKDOWN SPECIFIC ===== */
+#feeBreakdown table {
+    width: auto;
+    min-width: 350px;
+}
+
+/* ===== PAYMENT PERIOD BUTTONS ===== */
+.period-btn {
+    background: #e5e7eb;
+    color: black;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .period-btn.selected {
+        background: #1f3b73;
+        color: white;
+    }
+
+/* ===== MODAL (Student Detail) ===== */
+.modal {
+    position: fixed;
+    top: 20px;
+    left: 5%;
+    width: 90%;
+    max-width: 1000px;
+    background: white;
+    border: 2px solid #1f3b73;
+    border-radius: 10px;
+    padding: 25px;
+    z-index: 1000;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+}
+
+    .modal span.close {
+        float: right;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 22px;
+        color: #1f3b73;
+    }
+
+/* ===== MISCELLANEOUS ===== */
+#loadAllScholarshipsBtn {
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    #loadAllScholarshipsBtn:hover {
+        background: #152c6b;
+    }

@@ -1,0 +1,27 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Accounting System</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="~/Content/Styles.css" />
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <div id="app">
+        @RenderBody()
+    </div>
+
+    <script>
+        // Global: redirect to Index if session expired during AJAX
+        $(document).ajaxSuccess(function (event, xhr, settings) {
+            if (settings.url === '/Home/Login') return;
+            if (xhr.responseText === '"Unauthorized"' || xhr.responseText === 'Unauthorized') {
+                window.location.href = '/Home/Index';
+            }
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

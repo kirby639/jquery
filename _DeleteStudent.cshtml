@@ -1,0 +1,25 @@
+﻿@{
+    Layout = null;
+}
+<h2>Delete Student</h2>
+<form id="deleteStudentForm">
+    @Html.AntiForgeryToken()
+    <input type="text" id="deleteStudentId" placeholder="Student Number" required>
+    <button type="submit">Delete</button>
+</form>
+
+<script>
+    $('#deleteStudentForm').off('submit').on('submit', function (e) {
+        e.preventDefault();
+        var id = $('#deleteStudentId').val().trim();
+        if (!id) return alert('Enter a student number.');
+        if (!confirm('Delete student ' + id + ' permanently?')) return;
+        $.post('/Home/DeleteStudent', {
+            studentId: id,
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function (res) {
+            if (res.success) { alert('Student deleted.'); $('#deleteStudentId').val(''); }
+            else alert('Error: ' + res.message);
+        });
+    });
+</script>

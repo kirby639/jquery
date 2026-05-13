@@ -1,0 +1,17 @@
+﻿@model List<StudentAccounting.Models.StudentFeeViewModel>
+<h2>My Fees Assessment</h2>
+<table>
+    <thead><tr><th>Prelim</th><th>Midterm</th><th>Semi-Final</th><th>Final</th><th>Total</th></tr></thead>
+    <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.Prelim.ToString("F2")</td>
+                <td>@f.Midterm.ToString("F2")</td>
+                <td>@f.SemiFinal.ToString("F2")</td>
+                <td>@f.Final.ToString("F2")</td>
+                <td>@f.Total.ToString("F2")</td>
+            </tr>
+        }
+    </tbody>
+</table>
